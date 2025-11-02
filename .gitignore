@@ -1,0 +1,43 @@
+# Dataset files (large medical imaging data)
+Task08_HepaticVessel/
+
+# Model checkpoints and training outputs
+checkpoints/
+*.pth
+*.pt
+
+# Training logs
+logs/
+runs/
+*.log
+
+# Cache and temporary files
+cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output predictions
+outputs/
