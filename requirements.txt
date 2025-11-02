@@ -1,0 +1,9 @@
+torch
+torchvision
+monai
+nibabel
+numpy
+matplotlib
+pyyaml
+tqdm
+tensorboard
