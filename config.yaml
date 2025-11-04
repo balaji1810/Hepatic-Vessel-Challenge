@@ -1,0 +1,25 @@
+data:
+  dataset_dir: "Task08_HepaticVessel"
+  train_dir: "Task08_HepaticVessel/imagesTr"
+  label_dir: "Task08_HepaticVessel/labelsTr"
+  
+  train_val_split: 0.8
+  random_seed: 42
+  
+  target_spacing: [1.5, 1.5, 1.5]
+  spatial_size: [96, 96, 96]
+  
+  hu_min: -100
+  hu_max: 400
+  
+  num_classes: 3
+
+model:
+  in_channels: 1
+  out_channels: 3
+
+training:
+  batch_size: 2
+  num_epochs: 100
+  learning_rate: 0.0001
+  weight_decay: 0.00001
