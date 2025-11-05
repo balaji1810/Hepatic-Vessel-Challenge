@@ -1,10 +1,12 @@
 import yaml
 import torch
+from pathlib import Path
 from tqdm import tqdm
+from torch.utils.tensorboard import SummaryWriter
 
-from models import UNet3D
+from models import create_unet3d
 from data import HepaticVesselDataset, get_train_transforms, get_val_transforms
-from utils import DiceCELoss
+from utils import DiceCELoss, MetricCalculator
 
 
 def train_epoch(model, train_loader, criterion, optimizer, device):
@@ -52,10 +54,12 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
     
-    model = UNet3D(
-        in_channels=config['model']['in_channels'],
-        out_channels=config['model']['out_channels']
-    ).to(device)
+    checkpoint_dir = Path("checkpoints")
+    checkpoint_dir.mkdir(exist_ok=True)
+    
+    writer = SummaryWriter(log_dir="runs/hepatic_vessel")
+    
+    model = create_unet3d(config).to(device)
     
     dataset = HepaticVesselDataset(config)
     train_loader = dataset.get_train_loader(get_train_transforms(config))
@@ -68,7 +72,10 @@ def main():
         weight_decay=config['training']['weight_decay']
     )
     
+    metric_calculator = MetricCalculator(num_classes=config['model']['out_channels'])
+    
     num_epochs = config['training']['num_epochs']
+    best_val_loss = float('inf')
     
     for epoch in range(1, num_epochs + 1):
         print(f"\nEpoch {epoch}/{num_epochs}")
@@ -78,9 +85,30 @@ def main():
         
         print(f"Train Loss: {train_loss:.4f}, Val Loss: {val_loss:.4f}")
         
+        writer.add_scalar('Loss/train', train_loss, epoch)
+        writer.add_scalar('Loss/val', val_loss, epoch)
+        
+        if val_loss < best_val_loss:
+            best_val_loss = val_loss
+            checkpoint = {
+                'epoch': epoch,
+                'model_state_dict': model.state_dict(),
+                'optimizer_state_dict': optimizer.state_dict(),
+                'best_val_loss': best_val_loss,
+            }
+            torch.save(checkpoint, checkpoint_dir / "best_model.pth")
+            print(f"Best model saved! Val Loss: {val_loss:.4f}")
+        
         if epoch % 10 == 0:
-            torch.save(model.state_dict(), f"model_epoch_{epoch}.pth")
-            print(f"Model saved at epoch {epoch}")
+            checkpoint = {
+                'epoch': epoch,
+                'model_state_dict': model.state_dict(),
+                'optimizer_state_dict': optimizer.state_dict(),
+            }
+            torch.save(checkpoint, checkpoint_dir / f"checkpoint_epoch_{epoch}.pth")
+    
+    writer.close()
+    print("Training completed!")
 
 
 if __name__ == "__main__":
