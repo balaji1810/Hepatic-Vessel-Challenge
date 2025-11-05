@@ -1,7 +1,9 @@
 from monai.transforms import (
     Compose, LoadImaged, EnsureChannelFirstd, Orientationd, Spacingd,
-    ScaleIntensityRanged, CropForegroundd, EnsureTyped
+    ScaleIntensityRanged, CropForegroundd, EnsureTyped, RandCropByPosNegLabeld,
+    RandFlipd, RandRotate90d, RandAffined, RandScaleIntensityd, RandShiftIntensityd
 )
+import numpy as np
 
 
 def get_train_transforms(config):
