@@ -30,6 +30,41 @@ def get_train_transforms(config):
             keys=["image", "label"],
             source_key="image",
         ),
+        RandCropByPosNegLabeld(
+            keys=["image", "label"],
+            label_key="label",
+            spatial_size=data_config['spatial_size'],
+            pos=2,
+            neg=1,
+            num_samples=2,
+        ),
+        RandFlipd(
+            keys=["image", "label"],
+            spatial_axis=[0, 1, 2],
+            prob=0.5,
+        ),
+        RandRotate90d(
+            keys=["image", "label"],
+            prob=0.2,
+            max_k=3,
+        ),
+        RandAffined(
+            keys=["image", "label"],
+            mode=("bilinear", "nearest"),
+            prob=0.5,
+            rotate_range=(np.radians(15), np.radians(15), np.radians(15)),
+            scale_range=(0.1, 0.1, 0.1),
+        ),
+        RandScaleIntensityd(
+            keys=["image"],
+            factors=0.1,
+            prob=0.5,
+        ),
+        RandShiftIntensityd(
+            keys=["image"],
+            offsets=0.1,
+            prob=0.5,
+        ),
         EnsureTyped(keys=["image", "label"]),
     ]
     
