@@ -1,0 +1,153 @@
+# Hepatic Vessel Segmentation Configuration - Optimized for GTX 1050 (3GB VRAM)
+# Hardware: AMD Ryzen 5, 8GB RAM, GTX 1050 3GB, CUDA 13.0
+# This config is memory-optimized for low VRAM systems
+
+# Dataset Configuration
+data:
+  dataset_dir: "Task08_HepaticVessel"
+  train_dir: "Task08_HepaticVessel/imagesTr"
+  label_dir: "Task08_HepaticVessel/labelsTr"
+  test_dir: "Task08_HepaticVessel/imagesTs"
+  
+  # Data split
+  train_val_split: 0.8
+  random_seed: 42
+  
+  # Preprocessing - Reduced patch size for lower VRAM
+  target_spacing: [1.5, 1.5, 1.5]  # Isotropic spacing in mm
+  spatial_size: [64, 64, 64]
+  
+  # CT-specific preprocessing
+  hu_min: -100  # Hounsfield Units minimum (liver window)
+  hu_max: 400   # Hounsfield Units maximum
+  intensity_clip: true
+  
+  # Class information
+  num_classes: 3  # Background, Vessel, Tumor
+  class_names: ["Background", "Vessel", "Tumor"]
+  
+  # Data augmentation - Simplified for memory efficiency
+  augmentation:
+    enable: true
+    rotation_range: 10
+    scaling_range: 0.1  # +/- 10%
+    intensity_shift: 0.1
+    intensity_scale: 0.1
+    elastic_deform: false  # Disabled - memory intensive
+    flip_prob: 0.5
+    
+  # Sampling strategy for class imbalance - Reduced for memory
+  pos_neg_ratio: 2.0  # Ratio of positive (vessel/tumor) to negative patches
+  num_samples_per_image: 2  # Reduced from 4 to save RAM
+
+# Model Configuration - Lightweight UNet3D
+model:
+  name: "unet3d"
+  in_channels: 1  # CT is single channel
+  out_channels: 3  # Background, Vessel, Tumor
+  features: [16, 32, 64, 128, 256]  # Reduced from [32, 64, 128, 256, 512] - saves ~40% VRAM
+  dropout: 0.2
+  use_deep_supervision: false  # Disabled - saves memory
+  use_residual: true
+  normalization: "batch"  # batch, instance, group
+
+# Training Configuration - Optimized for Low VRAM
+training:
+  batch_size: 2
+  num_epochs: 420
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+  optimizer: "adamw"  # adam, adamw, sgd
+  
+  # Learning rate scheduler
+  scheduler:
+    type: "cosine"  # cosine, plateau, step
+    warmup_epochs: 15
+    min_lr: 1e-6
+    patience: 20  # For plateau scheduler
+  
+  # Loss function
+  loss:
+    type: "dice_ce"  # dice, dice_ce, focal_dice
+    dice_weight: 0.5
+    ce_weight: 0.5
+    class_weights: [0.1, 0.45, 0.45]  # Background, Vessel, Tumor
+    smooth: 1e-5
+    include_background: false
+  
+  # Training strategy
+  mixed_precision: true  # Essential - uses ~50% less VRAM with minimal accuracy loss
+  gradient_clip: 1.0
+  accumulation_steps: 1
+  
+  # Validation
+  val_interval: 1  # Validate every 2 epochs to save time
+  val_batch_size: 2
+  
+  # Checkpointing
+  save_interval: 2  # Save every 2 epochs
+  save_best_only: true
+  early_stopping:
+    enable: true
+    patience: 60
+    min_delta: 0.001
+
+# Inference Configuration - Adjusted for Low VRAM
+inference:
+  sliding_window:
+    roi_size: [64, 64, 64]  # Reduced to match training patch size
+    overlap: 0.5
+  post_processing:
+    remove_small_objects: true
+    min_object_size: 100  # voxels
+  tta:  # Test-time augmentation
+    enable: false  # Disabled - memory intensive
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "dice"
+    - "hausdorff_distance"
+    - "surface_dice"
+    - "sensitivity"
+    - "specificity"
+  hausdorff_percentile: 95  # Use 95th percentile Hausdorff Distance
+  surface_dice_tolerance: 1.0  # mm
+
+# System Configuration - Optimized for 8GB RAM
+system:
+  num_workers: 2  # Must be 0 on Windows to prevent deadlocks if processor is weak (multiprocessing issues)
+  pin_memory: false  # Disabled on Windows - can cause issues
+  gpu_id: 0
+  deterministic: false  # Set to true for reproducibility (slower)
+  benchmark: true  # cudnn benchmark for faster training
+  
+# Logging Configuration
+logging:
+  log_dir: "logs"
+  tensorboard_dir: "runs"
+  checkpoint_dir: "checkpoints"
+  output_dir: "outputs"
+  log_interval: 5
+  save_predictions: true
+  
+# Paths (relative to project root)
+paths:
+  train_list: "data_splits/train.txt"
+  val_list: "data_splits/val.txt"
+  test_list: "data_splits/test.txt"
+
+# ===============================================================================
+# PERFORMANCE NOTES FOR GTX 1050 (3GB VRAM):
+# ===============================================================================
+# Expected VRAM usage: ~2.5GB (safe margin for 3GB card)
+# Expected RAM usage: ~5-6GB (safe for 8GB system)
+# Training time: ~4-6 days for 400 epochs
+# Expected Dice score: 0.50-0.60 (slightly lower due to smaller model/patches)
+#
+# TROUBLESHOOTING:
+# - If still getting OOM: Reduce spatial_size to [56, 56, 56]
+# - If training too slow: Set save_interval: 30 and val_interval: 3
+# - If RAM issues: Set num_workers: 0 (slower but safer)
+# - Alternative: Use Google Colab free tier (T4 GPU with 15GB VRAM)
+# ===============================================================================

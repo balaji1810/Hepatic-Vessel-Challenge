@@ -1,39 +1,138 @@
+# Hepatic Vessel Segmentation Configuration
+
+# Dataset Configuration
 data:
   dataset_dir: "Task08_HepaticVessel"
   train_dir: "Task08_HepaticVessel/imagesTr"
   label_dir: "Task08_HepaticVessel/labelsTr"
+  test_dir: "Task08_HepaticVessel/imagesTs"
+  cache_dir: "cache"
   
+  # Data split
   train_val_split: 0.8
   random_seed: 42
   
-  target_spacing: [1.5, 1.5, 1.5]
-  spatial_size: [96, 96, 96]
+  # Preprocessing
+  target_spacing: [1.5, 1.5, 1.5]  # Isotropic spacing in mm
+  spatial_size: [96, 96, 96]  # Patch size for training
   
-  hu_min: -100
-  hu_max: 400
+  # CT-specific preprocessing
+  hu_min: -100  # Hounsfield Units minimum (liver window)
+  hu_max: 400   # Hounsfield Units maximum
+  intensity_clip: true
   
-  num_classes: 3
+  # Class information
+  num_classes: 3  # Background, Vessel, Tumor
   class_names: ["Background", "Vessel", "Tumor"]
+  
+  # Data augmentation
+  augmentation:
+    enable: true
+    rotation_range: 15  # degrees
+    scaling_range: 0.1  # +/- 10%
+    intensity_shift: 0.1
+    intensity_scale: 0.1
+    elastic_deform: true
+    flip_prob: 0.5
+    
+  # Sampling strategy for class imbalance
+  pos_neg_ratio: 2.0  # Ratio of positive (vessel/tumor) to negative patches
+  num_samples_per_image: 4  # Patches to extract per image during training
 
+# Model Configuration
 model:
-  in_channels: 1
-  out_channels: 3
-  features: [32, 64, 128, 256, 512]
+  name: "unet3d"
+  in_channels: 1  # CT is single channel
+  out_channels: 3  # Background, Vessel, Tumor
+  features: [32, 64, 128, 256, 512]  # Feature maps at each level
   dropout: 0.2
+  use_deep_supervision: true
   use_residual: true
+  normalization: "batch"  # batch, instance, group
 
+# Training Configuration
 training:
-  batch_size: 2
+  batch_size: 2  # Small due to 3D volume memory requirements
   num_epochs: 300
-  learning_rate: 0.0001
-  weight_decay: 0.00001
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+  optimizer: "adamw"  # adam, adamw, sgd
+  
+  # Learning rate scheduler
+  scheduler:
+    type: "cosine"  # cosine, plateau, step
+    warmup_epochs: 10
+    min_lr: 1e-6
+    patience: 15  # For plateau scheduler
+  
+  # Loss function
+  loss:
+    type: "dice_ce"  # dice, dice_ce, focal_dice
+    dice_weight: 0.5
+    ce_weight: 0.5
+    class_weights: [0.1, 0.45, 0.45]  # Background, Vessel, Tumor
+    smooth: 1e-5
+    include_background: false
+  
+  # Training strategy
+  mixed_precision: true
+  gradient_clip: 1.0
+  accumulation_steps: 1  # Gradient accumulation
+  
+  # Validation
+  val_interval: 1  # Validate every N epochs
+  val_batch_size: 1
+  
+  # Checkpointing
+  save_interval: 10  # Save checkpoint every N epochs
+  save_best_only: true
+  early_stopping:
+    enable: true
+    patience: 50
+    min_delta: 0.001
 
-system:
-  gpu_id: 0
-  num_workers: 0
-
+# Inference Configuration
 inference:
   sliding_window:
     roi_size: [96, 96, 96]
     overlap: 0.5
+  post_processing:
+    remove_small_objects: true
+    min_object_size: 100  # voxels
+  tta:  # Test-time augmentation
+    enable: false
+    flips: [[0], [1], [2]]
 
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "dice"
+    - "hausdorff_distance"
+    - "surface_dice"
+    - "sensitivity"
+    - "specificity"
+  hausdorff_percentile: 95  # Use 95th percentile Hausdorff Distance
+  surface_dice_tolerance: 1.0  # mm
+
+# System Configuration
+system:
+  num_workers: 4  # DataLoader workers
+  pin_memory: true
+  gpu_id: 0
+  deterministic: false  # Set to true for reproducibility (slower)
+  benchmark: true  # cudnn benchmark for faster training
+  
+# Logging Configuration
+logging:
+  log_dir: "logs"
+  tensorboard_dir: "runs"
+  checkpoint_dir: "checkpoints"
+  output_dir: "outputs"
+  log_interval: 10  # Log every N batches
+  save_predictions: true
+  
+# Paths (relative to project root)
+paths:
+  train_list: "data_splits/train.txt"
+  val_list: "data_splits/val.txt"
+  test_list: "data_splits/test.txt"
