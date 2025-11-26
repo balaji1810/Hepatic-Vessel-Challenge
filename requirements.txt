@@ -1,9 +1,34 @@
+# Deep Learning Framework
 torch
 torchvision
+
+# Medical Imaging
 monai
 nibabel
+SimpleITK
+
+# Scientific Computing
 numpy
+scipy
+scikit-image
+scikit-learn
+
+# Visualization
 matplotlib
-pyyaml
+seaborn
+plotly
+
+# Progress and Logging
 tqdm
 tensorboard
+
+# Configuration
+pyyaml
+# Data Processing
+pandas
+h5py
+
+# Development Tools (optional)
+# jupyter
+ipython
+ipywidgets
