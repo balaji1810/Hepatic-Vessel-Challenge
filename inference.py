@@ -8,9 +8,12 @@ import yaml
 from pathlib import Path
 import numpy as np
 import torch
+
 from tqdm import tqdm
-from monai.inferers import sliding_window_inference
-from monai.transforms import Compose, Activations, AsDiscrete
+
+from monai.inferers.utils import sliding_window_inference
+from monai.transforms.compose import Compose
+from monai.transforms.post.array import AsDiscrete, Activations
 import nibabel as nib
 
 from models import create_unet3d
@@ -125,7 +128,7 @@ class Inferencer:
             vis_path = output_dir / f"{sample_name}_visualization.png"
             
             # Load original image for visualization
-            img_nib = nib.load(image_path)
+            img_nib = nib.loadsave.load(image_path)
             img_data = img_nib.get_fdata()
             
             # Create multi-slice visualization

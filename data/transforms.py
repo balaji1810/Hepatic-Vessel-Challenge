@@ -5,15 +5,14 @@ Includes CT-specific preprocessing and augmentation strategies.
 
 import numpy as np
 import torch
-from monai.transforms import (
-    Compose, LoadImaged, EnsureChannelFirstd, Orientationd, Spacingd,
-    ScaleIntensityRanged, CropForegroundd, RandCropByPosNegLabeld,
-    RandFlipd, RandRotate90d, RandScaleIntensityd, RandShiftIntensityd,
-    RandAffined, RandGaussianNoised, RandGaussianSmoothd,
-    EnsureTyped, Activationsd, AsDiscreted, SqueezeDimd,
-    CenterSpatialCropd, ResizeWithPadOrCropd
-)
-from monai.transforms import MapTransform
+from monai.transforms.compose import Compose
+from monai.transforms.io.dictionary import  LoadImaged
+from monai.transforms.utility.dictionary import EnsureChannelFirstd, EnsureTyped
+from monai.transforms.post.dictionary import Activationsd, AsDiscreted
+from monai.transforms.spatial.dictionary import Orientationd, Spacingd, RandFlipd, RandRotate90d, RandAffined
+from monai.transforms.intensity.dictionary import ScaleIntensityRanged, RandScaleIntensityd, RandShiftIntensityd, RandGaussianNoised, RandGaussianSmoothd  
+from monai.transforms.croppad.dictionary import ResizeWithPadOrCropd, CropForegroundd, RandCropByPosNegLabeld
+from monai.transforms.transform import MapTransform
 
 
 class ConvertToMultiChannelBasedOnBratsClassesd(MapTransform):

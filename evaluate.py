@@ -9,9 +9,12 @@ from pathlib import Path
 import numpy as np
 import torch
 from tqdm import tqdm
-from monai.inferers import sliding_window_inference
-from monai.data import DataLoader, Dataset
-from monai.transforms import Compose, Activations, AsDiscrete
+
+from monai.inferers.utils import sliding_window_inference
+from monai.data.dataloader import DataLoader
+from monai.data.dataset import Dataset
+from monai.transforms.compose import Compose
+from monai.transforms.post.array import AsDiscrete, Activations
 
 from models import create_unet3d
 from data import get_val_transforms, HepaticVesselDataset

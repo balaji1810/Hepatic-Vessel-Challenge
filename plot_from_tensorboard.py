@@ -35,12 +35,8 @@ def read_tensorboard_logs(log_dir):
         except Exception as e:
             print(f"  Warning: Could not read {event_file.name}: {e}")
             continue
-    
-    # Sort by step and remove duplicates
     for tag in data:
-        # Sort by step
         data[tag] = sorted(data[tag], key=lambda x: x[0])
-        # Remove duplicates (keep last value for each step)
         seen_steps = {}
         for step, value in data[tag]:
             seen_steps[step] = value
@@ -51,7 +47,6 @@ def read_tensorboard_logs(log_dir):
 def plot_tensorboard_data(data, save_path):
     """Plot training curves from TensorBoard data."""
     
-    # Extract data for different metrics
     train_loss_data = data.get('Train/Loss', [])
     val_loss_data = data.get('Val/Loss', [])
     val_dice_mean = data.get('Val/dice_mean', [])
@@ -69,7 +64,6 @@ def plot_tensorboard_data(data, save_path):
     # Plot Training Loss with smoothing
     if train_loss_data:
         step, values = zip(*train_loss_data)
-        # Calculate moving average to smooth the noisy batch-level data
         window = min(100, len(values) // 50)  # Smooth over ~100 steps
         if window > 1:
             moving_avg = np.convolve(values, np.ones(window)/window, mode='valid')
@@ -117,11 +111,8 @@ def plot_tensorboard_data(data, save_path):
         axes[1, 0].legend()
         axes[1, 0].grid(True)
     
-    # Plot loss by epoch (convert steps to epochs if possible)
     if val_loss_data:
-        # Extract epochs from steps (each validation was at a specific epoch)
         epoch, values = zip(*val_loss_data)
-        # Try to infer epochs from the pattern
         axes[1, 1].plot(epoch, values, 'r-', linewidth=2, marker='o', markersize=3)
         axes[1, 1].set_xlabel('Validation Epoch')
         axes[1, 1].set_ylabel('Loss')
@@ -131,7 +122,6 @@ def plot_tensorboard_data(data, save_path):
     # Plot Dice improvement over time
     if val_dice_mean:
         epoch, values = zip(*val_dice_mean)
-        # Calculate moving average
         window = min(10, len(values) // 10)
         if window > 1:
             moving_avg = np.convolve(values, np.ones(window)/window, mode='valid')
@@ -164,7 +154,6 @@ def main():
     
     print(f"\nTotal metrics found: {len(data)}")
     
-    # Generate plots
     output_path = output_dir / "training_curves_from_tensorboard.png"
     plot_tensorboard_data(data, output_path)
     

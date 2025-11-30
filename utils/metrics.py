@@ -5,9 +5,7 @@ Implements Dice Score, Hausdorff Distance, Surface Dice, Sensitivity, and Specif
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from scipy.ndimage import distance_transform_edt
-from typing import Dict, List, Optional
 
 
 class MetricCalculator:
@@ -30,7 +28,7 @@ class MetricCalculator:
         pred: torch.Tensor,
         target: torch.Tensor,
         smooth: float = 1e-5
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Calculate Dice Similarity Coefficient (DSC) for each class.
         
@@ -91,7 +89,7 @@ class MetricCalculator:
         target: np.ndarray,
         percentile: int = 95,
         spacing: tuple = (1, 1, 1)
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Calculate Hausdorff Distance (HD) for each class.
         
@@ -151,7 +149,7 @@ class MetricCalculator:
         target: np.ndarray,
         tolerance: float = 1.0,
         spacing: tuple = (1, 1, 1)
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Calculate Surface Dice Score (boundary-focused metric).
         
@@ -201,7 +199,7 @@ class MetricCalculator:
         self,
         pred: np.ndarray,
         target: np.ndarray
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Calculate Sensitivity (Recall) and Specificity for each class.
         
@@ -243,7 +241,7 @@ class MetricCalculator:
         spacing: tuple = (1.5, 1.5, 1.5),
         hd_percentile: int = 95,
         surface_tolerance: float = 1.0
-    ) -> Dict[str, float]:
+    ) -> dict[str, float | str]:
         """
         Calculate all metrics at once.
         
@@ -295,10 +293,10 @@ class MetricCalculator:
 
 
 def compute_metrics_batch(
-    predictions: List[torch.Tensor],
-    targets: List[torch.Tensor],
+    predictions: list[torch.Tensor],
+    targets: list[torch.Tensor],
     config: dict
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Compute metrics for a batch of predictions.
     

@@ -143,11 +143,10 @@ paths:
 # Expected VRAM usage: ~2.5GB (safe margin for 3GB card)
 # Expected RAM usage: ~5-6GB (safe for 8GB system)
 # Training time: ~4-6 days for 400 epochs
-# Expected Dice score: 0.50-0.60 (slightly lower due to smaller model/patches)
+# Expected Dice score: 0.25-0.30 (slightly lower due to smaller model/patches)
 #
 # TROUBLESHOOTING:
 # - If still getting OOM: Reduce spatial_size to [56, 56, 56]
 # - If training too slow: Set save_interval: 30 and val_interval: 3
 # - If RAM issues: Set num_workers: 0 (slower but safer)
-# - Alternative: Use Google Colab free tier (T4 GPU with 15GB VRAM)
 # ===============================================================================

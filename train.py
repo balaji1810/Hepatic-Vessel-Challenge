@@ -17,13 +17,15 @@ import numpy as np
 
 import torch
 import torch.nn.functional as F
-from torch.amp import GradScaler, autocast
+from torch.amp.grad_scaler import GradScaler
+from torch.amp.autocast_mode import autocast
 from torch.utils.tensorboard import SummaryWriter
 
 from tqdm import tqdm
 
-from monai.inferers import sliding_window_inference
-from monai.transforms import AsDiscrete, Compose, Activations
+from monai.inferers.utils import sliding_window_inference
+from monai.transforms.compose import Compose
+from monai.transforms.post.array import Activations, AsDiscrete
 
 from models import create_unet3d
 from data import create_data_loaders, get_train_transforms, get_val_transforms
@@ -88,7 +90,7 @@ class Trainer:
         self.patience_counter = 0
         self.train_losses = []
         self.val_losses = []
-        self.val_epochs = []  # Track which epochs had validation
+        self.val_epochs = []
         self.train_metrics = []
         self.val_metrics = []
         
@@ -170,7 +172,7 @@ class Trainer:
         step = 0
         skipped = 0
         
-        # Log current batch to file (helps identify hangs)
+        # Log current batch to file (help to identify hangs)
         batch_log = self.log_dir / f"current_batch_epoch_{epoch}.txt"
         
         pbar = tqdm(train_loader, desc=f"Epoch {epoch}")
@@ -191,12 +193,6 @@ class Trainer:
                 inputs = batch_data["image"].to(self.device)
                 labels = batch_data["label"].to(self.device)
                 
-                # Validate data
-                if torch.isnan(inputs).any() or torch.isinf(inputs).any():
-                    print(f"\nWarning: NaN/Inf in batch {batch_idx}, skipping...")
-                    skipped += 1
-                    continue
-                
                 # Zero gradients
                 self.optimizer.zero_grad()
                 
@@ -204,14 +200,7 @@ class Trainer:
                 if self.use_amp:
                     with autocast('cuda'):
                         outputs = self.model(inputs)
-                        loss = self.criterion(outputs, labels)
-                    
-                    # Check for NaN loss
-                    if torch.isnan(loss) or torch.isinf(loss):
-                        print(f"\nWarning: NaN/Inf loss in batch {batch_idx}, skipping...")
-                        skipped += 1
-                        continue
-                    
+                        loss = self.criterion(outputs, labels)              
                     # Backward pass
                     self.scaler.scale(loss).backward()
                     
@@ -229,11 +218,6 @@ class Trainer:
                     outputs = self.model(inputs)
                     loss = self.criterion(outputs, labels)
                     
-                    if torch.isnan(loss) or torch.isinf(loss):
-                        print(f"\nWarning: NaN/Inf loss in batch {batch_idx}, skipping...")
-                        skipped += 1
-                        continue
-                    
                     loss.backward()
                     
                     # Gradient clipping
@@ -248,8 +232,7 @@ class Trainer:
                 epoch_loss += loss.item()
                 
                 # Update progress bar
-                pbar.set_postfix({'loss': f'{loss.item():.4f}', 'skip': skipped})
-                # pbar.set_postfix({'loss': f'{loss.item():.4f}'})
+                pbar.set_postfix({'loss': f'{loss.item():.4f}'})
                 
                 # Log to tensorboard
                 if step % self.config['logging']['log_interval'] == 0:

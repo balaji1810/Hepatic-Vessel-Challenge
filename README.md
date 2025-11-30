@@ -34,7 +34,7 @@ hepatic-vessel-segmentation/
 ├── data/
 │   ├── __init__.py
 │   ├── dataloader.py          # Dataset and data loading
-│   └── transforms.py          # Preprocessing and augmentation
+│   └── transforms.py          # Preprocessing and a
 ├── models/
 │   ├── __init__.py
 │   └── unet3d.py              # 3D U-Net architecture
@@ -50,7 +50,7 @@ hepatic-vessel-segmentation/
 │   └── imagesTs/              # Test images
 ├── checkpoints/               # Model checkpoints
 ├── logs/                      # Training logs
-├── outputs/                   # Predictions and visualizations
+├── outputs/                   # Predictions and 
 └── data_splits/               # Train/val split files
 ```
 
@@ -59,7 +59,8 @@ hepatic-vessel-segmentation/
 ### Prerequisites
 - Python 3.8 or higher
 - CUDA-capable GPU with at least 12GB VRAM (recommended)
-- 32GB RAM (minimum)
+- 16GB RAM (minimum)
+- if GPU < 12GB and RAM < 16GB use `config_gtx1050.yaml` as training configuration.
 
 ### Setup
 
@@ -94,6 +95,8 @@ Task08_HepaticVessel/
     ├── hepaticvessel_304.nii.gz
     └── ...
 ```
+Download the dataset [here](https://msd-for-monai.s3-us-west-2.amazonaws.com/Task08_HepaticVessel.tar). \
+Or download from [medicaldecathlon.com](http://medicaldecathlon.com/dataaws/) website if the above link doesn't work
 
 **Label encoding:**
 - 0: Background
@@ -116,7 +119,7 @@ Edit `config.yaml` to customize training parameters:
 **Data Configuration:**
 ```yaml
 data:
-  target_spacing: [1.5, 1.5, 1.5]  # Isotropic resampling
+  target_spacing: [1.5, 1.5, 1.5]
   spatial_size: [96, 96, 96]        # Patch size for training
   hu_min: -100                       # HU window min
   hu_max: 400                        # HU window max
@@ -272,9 +275,9 @@ If you encounter out-of-memory errors:
 Based on the Medical Segmentation Decathlon paper and state-of-the-art methods:
 
 **Baseline Performance:**
-- Mean Dice Score: 0.55-0.60
-- Vessel Dice: 0.50-0.65
-- Tumor Dice: 0.60-0.75
+- Mean Dice Score: 0.22-0.30
+- Vessel Dice: 0.32-0.40
+- Tumor Dice: 0.12-0.14
 
 **State-of-the-Art Performance:**
 - Mean Dice Score: 0.65-0.75
@@ -347,44 +350,10 @@ trainer = Trainer(config)
 
 ## References
 
-1. Simpson, A. L., et al. (2019). "A large annotated medical image dataset for the development and evaluation of segmentation algorithms." arXiv:1902.09063
+1. Simpson, Amber L., et al. ‘A Large Annotated Medical Image Dataset for the Development and Evaluation of Segmentation Algorithms’. arXiv [Cs.CV], 2019, [arxiv.org/abs/1902.09063](https://arxiv.org/abs/1902.09063).
 
-2. Antonelli, M., et al. (2021). "The Medical Segmentation Decathlon." arXiv:2106.05735
+2. Antonelli, Michela, et al. ‘The Medical Segmentation Decathlon’. Nature Communications, vol. 13, no. 1, Springer Science and Business Media LLC, July 2022, https://doi.org/10.1038/s41467-022-30695-9.
 
-3. Ronneberger, O., Fischer, P., & Brox, T. (2015). "U-Net: Convolutional Networks for Biomedical Image Segmentation." MICCAI 2015.
+3. Ronneberger, Olaf, et al. ‘U-Net: Convolutional Networks for Biomedical Image Segmentation’. arXiv [Cs.CV], 2015, [arxiv.org/abs/1505.04597](https://arxiv.org/abs/1505.04597). arXiv.
 
-4. MONAI Consortium. (2020). "MONAI: Medical Open Network for AI." https://github.com/Project-MONAI/MONAI
-
-## License
-
-This project is for educational and research purposes. The dataset is provided by the Medical Segmentation Decathlon under their terms of use.
-
-## Citation
-
-If you use this code or the Medical Segmentation Decathlon dataset, please cite:
-
-```bibtex
-@article{antonelli2021medical,
-  title={The Medical Segmentation Decathlon},
-  author={Antonelli, Michela and others},
-  journal={arXiv preprint arXiv:2106.05735},
-  year={2021}
-}
-
-@article{simpson2019large,
-  title={A large annotated medical image dataset for the development and evaluation of segmentation algorithms},
-  author={Simpson, Amber L and others},
-  journal={arXiv preprint arXiv:1902.09063},
-  year={2019}
-}
-```
-
-## Acknowledgments
-
-- Medical Segmentation Decathlon organizers for the dataset
-- MONAI team for the excellent medical imaging framework
-- PyTorch team for the deep learning framework
-
-## Contact
-
-For questions or issues, please open an issue on the repository or refer to the Medical Segmentation Decathlon website: http://medicaldecathlon.com/
+4. Cardoso, M. Jorge, et al. ‘MONAI: An Open-Source Framework for Deep Learning in Healthcare’. arXiv [Cs.LG], 2022, [arxiv.org/abs/2211.02701](https://arxiv.org/abs/2211.02701). arXiv.

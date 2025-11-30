@@ -165,15 +165,6 @@ def main():
     print(f"  Vessel: {np.mean(vessel_ratios):.2f}% ± {np.std(vessel_ratios):.2f}%")
     print(f"  Tumor: {np.mean(tumor_ratios):.2f}% ± {np.std(tumor_ratios):.2f}%")
     print(f"\nVisualization saved to: {save_dir}/")
-    print("\nKey Observations:")
-    print("  - Severe class imbalance (vessels < 5% of volume)")
-    print("  - Thin tubular structures require high spatial resolution")
-    print("  - Anisotropic voxel spacing needs resampling")
-    print("  - CT window [-100, 400] HU captures liver tissue")
-    print("\nNext Steps:")
-    print("  1. Review visualizations in outputs/exploration/")
-    print("  2. Adjust config.yaml if needed")
-    print("  3. Run: python train.py --config config.yaml")
     print("="*70)
 
 

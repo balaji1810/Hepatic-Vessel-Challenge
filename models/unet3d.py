@@ -156,12 +156,6 @@ class UNet3D(nn.Module):
         - Bottleneck: ConvBlock at the bottom
         - Decoder: 4 decoder blocks with decreasing feature maps
         - Output: 1x1x1 convolution to produce segmentation maps
-    
-    Features:
-        - Residual connections in conv blocks
-        - Batch/Instance/Group normalization
-        - Dropout for regularization
-        - Deep supervision (optional)
     """
     
     def __init__(

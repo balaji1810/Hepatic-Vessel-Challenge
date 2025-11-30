@@ -7,8 +7,9 @@ import glob
 from pathlib import Path
 from typing import List, Dict, Tuple
 import numpy as np
-from torch.utils.data import Dataset, DataLoader
-from monai.data import CacheDataset, DataLoader as MonaiDataLoader, Dataset as MonaiDataset
+from monai.data.dataset import CacheDataset, Dataset
+from monai.data.dataloader import DataLoader
+from nibabel.loadsave import load
 from sklearn.model_selection import train_test_split
 
 
@@ -149,7 +150,7 @@ class HepaticVesselDataset:
             num_workers=self.config['system']['num_workers'],
         )
         
-        train_loader = MonaiDataLoader(
+        train_loader = DataLoader(
             train_ds,
             batch_size=self.config['training']['batch_size'],
             shuffle=True,
@@ -169,12 +170,12 @@ class HepaticVesselDataset:
         Returns:
             DataLoader for validation
         """
-        val_ds = MonaiDataset(
+        val_ds = Dataset(
             data=self.val_files,
             transform=transforms,
         )
         
-        val_loader = MonaiDataLoader(
+        val_loader = DataLoader(
             val_ds,
             batch_size=self.config['training']['val_batch_size'],
             shuffle=False,
@@ -249,14 +250,13 @@ def explore_sample(config, sample_idx=0):
     Returns:
         Dictionary with image and label data
     """
-    import nibabel as nib
     
     dataset = HepaticVesselDataset(config)
     sample = dataset.train_files[sample_idx]
     
     # Load image and label
-    img_nib = nib.load(sample['image'])
-    label_nib = nib.load(sample['label'])
+    img_nib = load(sample['image'])
+    label_nib = load(sample['label'])
     
     img_data = img_nib.get_fdata()
     label_data = label_nib.get_fdata()

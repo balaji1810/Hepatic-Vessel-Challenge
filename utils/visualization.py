@@ -7,9 +7,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.colors import ListedColormap
-import torch
-from pathlib import Path
-from typing import Optional, List, Tuple, Dict
 import nibabel as nib
 
 
@@ -18,7 +15,7 @@ class SegmentationVisualizer:
     Visualize medical image segmentation results.
     """
     
-    def __init__(self, class_names: List[str] = None, colors: List[str] = None):
+    def __init__(self, class_names: list[str] | None = None, colors: list[str] | None = None):
         """
         Args:
             class_names: List of class names
@@ -39,12 +36,12 @@ class SegmentationVisualizer:
     def plot_slice(
         self,
         image: np.ndarray,
-        label: Optional[np.ndarray] = None,
-        pred: Optional[np.ndarray] = None,
-        slice_idx: Optional[int] = None,
+        label: np.ndarray | None = None,
+        pred: np.ndarray | None = None,
+        slice_idx: int | None = None,
         axis: int = 2,
-        save_path: Optional[str] = None,
-        title: str = None
+        save_path: str | None = None,
+        title: str | None = None
     ):
         """
         Plot 2D slice with optional ground truth and prediction overlays.
@@ -127,12 +124,12 @@ class SegmentationVisualizer:
     def plot_multi_slice(
         self,
         image: np.ndarray,
-        label: Optional[np.ndarray] = None,
-        pred: Optional[np.ndarray] = None,
+        label: np.ndarray | None = None,
+        pred: np.ndarray | None = None,
         num_slices: int = 5,
         axis: int = 2,
-        save_path: Optional[str] = None,
-        title: str = None
+        save_path: str | None = None,
+        title: str | None = None
     ):
         """
         Plot multiple slices in a grid.
@@ -214,8 +211,8 @@ class SegmentationVisualizer:
         self,
         volume: np.ndarray,
         threshold: float = 0.5,
-        save_path: Optional[str] = None,
-        title: str = None
+        save_path: str | None = None,
+        title: str | None = None
     ):
         """
         Create 3D volume rendering (using matplotlib's 3D capabilities).
@@ -239,7 +236,7 @@ class SegmentationVisualizer:
         coords = [c[::step] for c in coords]
         
         # Plot
-        ax.scatter(coords[0], coords[1], coords[2], c='red', marker='.', s=1, alpha=0.5)
+        ax.scatter(coords[0], coords[1], int(coords[2]), c='red', marker='.', s=1, alpha=0.5)
         
         ax.set_xlabel('X')
         ax.set_ylabel('Y')
@@ -256,12 +253,12 @@ class SegmentationVisualizer:
 
 
 def plot_training_curves(
-    train_losses: List[float],
-    val_losses: List[float],
-    val_epochs: List[int],
-    train_metrics: List[Dict[str, float]],
-    val_metrics: List[Dict[str, float]],
-    save_path: Optional[str] = None
+    train_losses: list[float],
+    val_losses: list[float],
+    val_epochs: list[int],
+    train_metrics: list[dict[str, float]],
+    val_metrics: list[dict[str, float]],
+    save_path: str | None = None
 ):
     """
     Plot training and validation curves.
@@ -278,7 +275,7 @@ def plot_training_curves(
     
     # Use validation epochs if provided, otherwise assume same as train
     if not val_epochs:
-        val_epochs = train_epochs
+        val_epochs = list(train_epochs)
     
     fig, axes = plt.subplots(2, 2, figsize=(15, 10))
     
@@ -364,13 +361,13 @@ def save_prediction_as_nifti(
         output_path: Path to save prediction
     """
     # Load reference to get header and affine
-    ref_nifti = nib.load(reference_nifti_path)
+    ref_nifti = nib.loadsave.load(reference_nifti_path)
     
     # Create new NIfTI image
-    pred_nifti = nib.Nifti1Image(prediction, ref_nifti.affine, ref_nifti.header)
+    pred_nifti = nib.nifti1.Nifti1Image(prediction, ref_nifti.affine, ref_nifti.header)
     
     # Save
-    nib.save(pred_nifti, output_path)
+    nib.loadsave.save(pred_nifti, output_path)
     print(f"Saved prediction to {output_path}")
 
 
