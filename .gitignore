@@ -1,14 +1,14 @@
-# Dataset files (large medical imaging data)
+# Dataset files and folders
 Task08_HepaticVessel/
 
 # Model checkpoints and training outputs
-checkpoints/
+# checkpoints/
 *.pth
+!best_model.pth
 *.pt
 
 # Training logs
 logs/
-runs/
 *.log
 
 # Cache and temporary files
@@ -38,6 +38,3 @@ ENV/
 # OS
 .DS_Store
 Thumbs.db
-
-# Output predictions
-outputs/
